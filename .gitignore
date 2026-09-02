@@ -1,0 +1,27 @@
+# Datasets (CIFAR-10 is downloaded automatically on first run)
+data/
+
+# Experiment outputs
+results/
+archive_bnbug/
+*.log
+*.npz
+
+# Windows Alternate Data Stream metadata
+*:Zone.Identifier
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Personal working notes (kept locally, not published)
+CODE_AUDIT.md
+README_LOCAL.md
