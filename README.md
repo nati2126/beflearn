@@ -1,8 +1,7 @@
 # BEFLearn — One-Shot Nested Pruning for Resource-Constrained Federated Learning
 
 Reference implementation for the MSc thesis *One-Shot Nested Pruning for Resource
-Constrained Federated Learning* (Nathnael Dejene Guta, Addis Ababa Science and
-Technology University, Department of Electrical and Computer Engineering, 2026).
+Constrained Federated Learning* (Nathnael Dejene Guta)
 
 Standard federated learning asks every client to upload a full copy of the model each
 round. Over a 0.1 Mbps uplink a VGG-11-BN upload takes 48.9 minutes, so the most
@@ -190,10 +189,9 @@ Mid tier, are not resolved by this study.
 ## Citation
 
 ```bibtex
-@mastersthesis{guta2026beflearn,
+@implement{guta2026beflearn,
   author  = {Nathnael Dejene Guta},
   title   = {One-Shot Nested Pruning for Resource Constrained Federated Learning},
-  school  = {Addis Ababa Science and Technology University},
   address = {Addis Ababa, Ethiopia},
   year    = {2026},
   type    = {{MSc} Thesis}
