@@ -1,0 +1,7 @@
+# Versions used for the thesis runs (see README, Requirements)
+torch==2.5.1
+flwr[simulation]==1.7.0
+numpy
+pandas
+scipy
+tabulate  # optional: grid-formatted summary tables
