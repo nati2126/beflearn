@@ -101,7 +101,7 @@ The tier widths can be *solved* rather than fixed, on the server, from the proxy
 | `resnet_gate.py` | ResNet port gate on the real proxy set |
 | `run_local_study.py`, `run_nights.py`, `run_resnet_study.py` | Crash-safe study runners (per-run CSV, auto-skip, auto-merge) |
 | `posthoc_tier_eval.py` | Post-hoc recovery on saved checkpoints: BN-recalibration ablation, fine-tuning, distillation |
-| `run_*.sh` | The exact command sequences used for each batch of runs |
+| `scripts/*.sh` | The exact command sequences used for each batch of runs; run them from the repository root, e.g. `bash scripts/vgg_admm.sh` |
 
 ## Requirements
 
@@ -118,7 +118,7 @@ this one machine, so hardware and library effects are constant across conditions
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install torch==2.5.1 "flwr[simulation]==1.7.0" numpy pandas
+pip install -r requirements.txt
 ```
 
 ## Running
