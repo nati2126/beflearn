@@ -25,3 +25,8 @@ venv/
 # Personal working notes (kept locally, not published)
 CODE_AUDIT.md
 README_LOCAL.md
+
+# Private research notes (kept locally, not published)
+CLAUDE.md
+PREDICTIONS.md
+PARTITION_BUG.md

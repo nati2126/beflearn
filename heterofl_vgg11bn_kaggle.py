@@ -38,6 +38,22 @@ TIER_LOW_IDS  = list(range(0, 5))
 TIER_MID_IDS  = list(range(5, 8))
 TIER_HIGH_IDS = list(range(8, 10))
 
+# Data-placement study: optional tier reassignment, read once at import so
+# every process (driver and Ray actors, which inherit the environment) agrees.
+#   BEF_TIER_MAP="low:9,1,2,3,4|mid:5,6,7|high:0,8"
+# Unset = the protocol assignment above. Runs made with it MUST be saved under
+# their own tag (run_queue does this for tier-4 jobs).
+TIER_MAP_ENV = os.environ.get("BEF_TIER_MAP", "").strip()
+if TIER_MAP_ENV:
+    _ids = {k.strip(): sorted(int(c) for c in v.split(","))
+            for k, v in (part.split(":") for part in TIER_MAP_ENV.split("|"))}
+    assert set(_ids) == {"low", "mid", "high"}, f"BEF_TIER_MAP tiers: {set(_ids)}"
+    assert sorted(sum(_ids.values(), [])) == list(range(NUM_CLIENTS)), \
+        f"BEF_TIER_MAP must assign each of the {NUM_CLIENTS} clients exactly once"
+    TIER_LOW_IDS, TIER_MID_IDS, TIER_HIGH_IDS = _ids["low"], _ids["mid"], _ids["high"]
+    print(f"[tiers] BEF_TIER_MAP override: low={TIER_LOW_IDS} "
+          f"mid={TIER_MID_IDS} high={TIER_HIGH_IDS}", flush=True)
+
 TIER_SPEEDS_MBPS = {"low": 0.1, "mid": 2.0, "high": 10.0}
 
 WIDTH_MULTIPLIER = {"low": 0.25, "mid": 0.50, "high": 1.00}
@@ -96,7 +112,41 @@ class NumpyCIFAR10(Dataset):
     def __getitem__(self,i): return self.d[i],self.l[i]
 
 
+# Partition rule, read once at import (driver and Ray actors agree).
+#   unset          the original rule below (kept so earlier runs reproduce).
+#                  Its per-client cap is 1 + len(class)//N, not total/N, so by
+#                  the 4th class every client is "full" and all later classes
+#                  go to the last client (64.8% of the data at seed 42).
+#   BEF_PARTITION=niid   NIID-Bench label-Dirichlet (Li et al., ICDE 2022):
+#                  cap total/N, resample until every client has >= 10 samples.
+# Runs made with it MUST be saved under their own tag (run_queue: "-niid").
+PARTITION_ENV = os.environ.get("BEF_PARTITION", "").strip()
+assert PARTITION_ENV in ("", "niid"), f"unknown BEF_PARTITION={PARTITION_ENV!r}"
+if PARTITION_ENV:
+    print(f"[data] BEF_PARTITION={PARTITION_ENV}", flush=True)
+
+
+def _dirichlet_partition_niid(labels, num_clients, alpha, seed, min_size=10):
+    np.random.seed(seed)
+    n, nc = len(labels), int(labels.max()) + 1
+    while True:
+        ci = [[] for _ in range(num_clients)]
+        for c in range(nc):
+            idx = np.where(labels == c)[0]
+            np.random.shuffle(idx)
+            p = np.random.dirichlet([alpha] * num_clients)
+            p = np.array([v * (len(ci[j]) < n / num_clients) for j, v in enumerate(p)])
+            p /= p.sum()
+            sp = (np.cumsum(p) * len(idx)).astype(int)[:-1]
+            for j, ch in enumerate(np.split(idx, sp)):
+                ci[j].extend(ch.tolist())
+        if min(len(x) for x in ci) >= min_size:
+            return ci
+
+
 def dirichlet_partition(labels,num_clients,alpha,seed=SEED):
+    if PARTITION_ENV == "niid":
+        return _dirichlet_partition_niid(labels, num_clients, alpha, seed)
     np.random.seed(seed)
     nc = int(labels.max())+1
     li = [np.where(labels==c)[0].tolist() for c in range(nc)]

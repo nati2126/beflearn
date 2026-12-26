@@ -26,20 +26,26 @@ SEEDS = [42, 123, 2024]
 
 CORE = ["FedAvg", "BEFLearn", "HeteroFL", "Random", "BEFLearn-gamma",
         "Sandwich"]
-SNIP_CONDS = {"BEFLearn", "BEFLearn-gamma", "Sandwich"}
+SNIP_CONDS = {"BEFLearn", "BEFLearn-gamma", "Sandwich", "Tri", "Tri-noexit"}
+TRI_CONDS = {"Tri": True, "Tri-noexit": False}   # value: prefix exits on?
 GAMMA_CONDS = {"BEFLearn-gamma"}
 
 
-def tier_widths(alloc: str, scores=None, caps=None) -> Dict[str, List[int]]:
+def tier_widths(alloc: str, scores=None, caps=None,
+                kappa_low: float = 0.25) -> Dict[str, List[int]]:
+    """kappa_low sets the Low budget (fixed widths: uniform_vector(kappa_low));
+    Mid stays 0.5. The default 0.25 is the protocol."""
     if alloc == "uniform":
         return {t: uniform_vector(m) for t, m in
-                (("low", 0.25), ("mid", 0.50), ("high", 1.0))}
+                (("low", kappa_low), ("mid", 0.50), ("high", 1.0))}
 
-    B = {"low": param_count(uniform_vector(0.25)),
+    B = {"low": param_count(uniform_vector(kappa_low)),
          "mid": param_count(uniform_vector(0.50))}
     if alloc == "path":
         from lagrangian_solver import primal_path
         q = primal_path(scores, B, caps=caps)["quotas"]
+    elif alloc.startswith("file:"):      # a pinned structure, e.g. a random control
+        q = json.load(open(alloc[len("file:"):]))
     elif alloc in ("admm", "learned"):
         path = f"structure_{alloc}.json"
         if not os.path.exists(path):
@@ -49,6 +55,9 @@ def tier_widths(alloc: str, scores=None, caps=None) -> Dict[str, List[int]]:
         q = json.load(open(path))
     else:
         raise ValueError(alloc)
+    if "budget_low" in q:   # a structure solved for another kappa_low must not load silently
+        assert q["budget_low"] == B["low"], \
+            f"structure budget_low {q['budget_low']:,} != kappa_low={kappa_low} budget {B['low']:,}"
 
     w = {"low": list(q["low"]), "mid": list(q["mid"]),
          "high": uniform_vector(1.0)}
@@ -182,14 +191,14 @@ class ResNetSandwichClient(ResNetClient):
 
 def run(condition: str, seed: int, alloc: str = "uniform",
         num_rounds: Optional[int] = None, partition_seed: int = 42,
-        tag: Optional[str] = None) -> List[dict]:
+        tag: Optional[str] = None, kappa_low: float = 0.25) -> List[dict]:
     import flwr as fl
     from flwr.common import ndarrays_to_parameters
 
     nr = num_rounds or het.NUM_ROUNDS
     print("#" * 78)
     print(f"#  RESNET-18  cond={condition} seed={seed} alloc={alloc} "
-          f"rounds={nr} partition={partition_seed}")
+          f"rounds={nr} partition={partition_seed} kappa_low={kappa_low}")
     print("#" * 78)
     het.SEED = seed
     het.set_seed(seed)
@@ -217,11 +226,17 @@ def run(condition: str, seed: int, alloc: str = "uniform",
         perms = [np.arange(c) for c in caps]
     rb.apply_group_permutation(gm, perms)
 
-    W = tier_widths(alloc, scores=scores, caps=caps)
+    W = tier_widths(alloc, scores=scores, caps=caps, kappa_low=kappa_low)
     if condition == "FedAvg":
         W = {t: uniform_vector(1.0) for t in TIERS}
     print(f"[widths] low={W['low']}  ({param_count(W['low'])*4/1024**2:.2f} MB)")
     print(f"[widths] mid={W['mid']}  ({param_count(W['mid'])*4/1024**2:.2f} MB)")
+
+    if condition in TRI_CONDS:   # zero the cross-tier entries before round 1
+        import triangular as tri
+        tri.apply_masks(gm, tri.tri_masks(W["high"], W))
+        for r in tri.mask_report(W):
+            print(f"[tri] {r['tier']}: dense {r['dense']:,}  nonzero {r['nonzero']:,}")
 
     use_gamma = condition in GAMMA_CONDS
     rd: List[dict] = []
@@ -234,11 +249,16 @@ def run(condition: str, seed: int, alloc: str = "uniform",
             [v.cpu().numpy() for v in gm.state_dict().values()]))
 
     cls = ResNetSandwichClient if condition == "Sandwich" else ResNetClient
+    kw = {}
+    if condition in TRI_CONDS:
+        import triangular as tri
+        cls = tri.make_tri_client_class()
+        kw = {"exits": TRI_CONDS[condition]}
 
     def client_fn(cid: str):
         c = int(cid)
         return cls(cid=c, train_dataset=client_ds[c], test_dataset=test_ds,
-                   global_model=gm, tier=tier_map[c], widths=W).to_client()
+                   global_model=gm, tier=tier_map[c], widths=W, **kw).to_client()
 
     fl.simulation.start_simulation(
         client_fn=client_fn, num_clients=het.NUM_CLIENTS,

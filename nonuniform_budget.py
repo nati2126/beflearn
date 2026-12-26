@@ -165,9 +165,43 @@ def nested_nonuniform_quotas(scores: List[np.ndarray]
                          "high": param_count(kH, *CLS_DIMS["high"])}}
 
 
+def make_nu_client_class(tier_channels: Dict[str, List[int]],
+                         sandwich: bool = False):
+    """Client class for per-tier channel lists. Defined inside a function so
+    Ray pickles it BY VALUE, widths included (gotcha 1: an importable class
+    would be re-imported in the actor with its defaults).
+
+    sandwich=True adds nested sub-width distillation (sandwich.SandwichClient)
+    at the SOLVED widths of every lower tier, with the same lambda_kd / T /
+    sub_fraction defaults as the fixed-width Sandwich condition."""
+    import local_fixes as lf
+    if sandwich:
+        import sandwich as sw
+        base = sw.SandwichClient
+    else:
+        base = lf.FixedRecalClient
+
+    class NUClient(base):
+        if sandwich:      # pinned here, not inherited by reference from sandwich.py
+            LAMBDA_KD, KD_T, SUB_FRACTION = 1.0, 2.0, 0.34
+
+        def _build_sub_model(self):
+            ch = tier_channels[self.tier]
+            f1, f2 = CLS_DIMS[self.tier]
+            return VGGCustom(ch, f1, f2).to(self.device)
+
+        def _sub_widths(self, tier):
+            return {"conv": list(tier_channels[tier]), "fc": list(CLS_DIMS[tier])}
+
+    return NUClient
+
+
 def run_experiment_nu(experiment: str, seed: int,
                       num_rounds: Optional[int] = None,
-                      partition_seed: int = 42) -> List[dict]:
+                      partition_seed: int = 42, sandwich: bool = False,
+                      tag: Optional[str] = None) -> List[dict]:
+    """tag names the checkpoint (default: experiment). Solved-width runs MUST
+    pass their own tag, or they overwrite the BEFLearn-NU checkpoint."""
     import flwr as fl
     from flwr.common import ndarrays_to_parameters
     import heterofl_vgg11bn_kaggle as het
@@ -202,12 +236,10 @@ def run_experiment_nu(experiment: str, seed: int,
           f"(budgets {q['budgets']['low']:,} / {q['budgets']['mid']:,})")
 
     tier_channels = {t: q[t] for t in ("low", "mid", "high")}
-
-    class NUClient(lf.FixedRecalClient):
-        def _build_sub_model(self):
-            ch = tier_channels[self.tier]
-            f1, f2 = CLS_DIMS[self.tier]
-            return VGGCustom(ch, f1, f2).to(self.device)
+    NUClient = make_nu_client_class(tier_channels, sandwich=sandwich)
+    if sandwich:
+        print(f"[NU] sandwich supervision ON (lambda_kd={NUClient.LAMBDA_KD}, "
+              f"T={NUClient.KD_T}, sub_fraction={NUClient.SUB_FRACTION})")
 
     def client_fn(cid: str):
         c = int(cid)
@@ -232,14 +264,15 @@ def run_experiment_nu(experiment: str, seed: int,
         ray_init_args=lb.LOCAL_RAY_INIT)
 
     os.makedirs(lf.CKPT_DIR, exist_ok=True)
-    torch.save({"condition": experiment, "seed": seed,
-                "partition_seed": partition_seed,
+    ck_tag = tag or experiment
+    torch.save({"condition": ck_tag, "seed": seed,
+                "partition_seed": partition_seed, "sandwich": sandwich,
                 "state_dict": {k: v.cpu() for k, v
                                in strategy.global_model.state_dict().items()},
                 "perms": [p.tolist() for p in perms],
                 "quotas": {t: q[t] for t in ("low", "mid", "high")},
                 "tier_map": tier_map, "rounds": nr},
-               lf.ckpt_path(experiment, seed, partition_seed))
+               lf.ckpt_path(ck_tag, seed, partition_seed))
     return round_data
 
 

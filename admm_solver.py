@@ -123,8 +123,13 @@ def admm_structure(model: HeteroResNet, proxy_loader, device,
                    lr_w: float = 0.0, iters: int = 30,
                    inner_batches: int = 8, tier_aware: bool = True,
                    tier_weights: Optional[Dict[str, float]] = None,
-                   floor: int = rb.GROUP_FLOOR, verbose: bool = True) -> dict:
+                   floor: int = rb.GROUP_FLOOR, verbose: bool = True,
+                   neutralise_residual_gamma: bool = True) -> dict:
     """Returns the converged structure plus the residual history.
+
+    neutralise_residual_gamma=False leaves the zero-init trap in place (gotcha
+    7). It exists only for the diagnostic that measures the trap; never use it
+    for a structure that gets trained.
 
     lr_w = 0.0 keeps the weights at initialisation, so the result is a pure
     STRUCTURE decision comparable to one-shot SNIP. Setting lr_w > 0 lets the
@@ -153,7 +158,7 @@ def admm_structure(model: HeteroResNet, proxy_loader, device,
         ([{"params": list(model.parameters()), "lr": lr_w}] if lr_w > 0 else []))
 
     hist: List[dict] = []
-    with score_ctx(model, neutralise_residual_gamma=True):
+    with score_ctx(model, neutralise_residual_gamma=neutralise_residual_gamma):
         model.train()
         for it in range(iters):
             rho_t = min(rho * (rho_mult ** it), rho_max)
