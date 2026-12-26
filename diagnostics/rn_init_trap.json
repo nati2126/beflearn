@@ -1,0 +1,208 @@
+{
+ "gamma0_default_init": {
+  "groups": [
+   {
+    "name": "stage1",
+    "kind": "coupled",
+    "width": 64,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.886627062944434,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "stage2",
+    "kind": "coupled",
+    "width": 128,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.599292055256174,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "stage3",
+    "kind": "coupled",
+    "width": 256,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.47223787551795937,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "stage4",
+    "kind": "coupled",
+    "width": 512,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.4969387719723249,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block1_0",
+    "kind": "free",
+    "width": 64,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   },
+   {
+    "name": "block1_1",
+    "kind": "free",
+    "width": 64,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   },
+   {
+    "name": "block2_0",
+    "kind": "free",
+    "width": 128,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   },
+   {
+    "name": "block2_1",
+    "kind": "free",
+    "width": 128,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   },
+   {
+    "name": "block3_0",
+    "kind": "free",
+    "width": 256,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   },
+   {
+    "name": "block3_1",
+    "kind": "free",
+    "width": 256,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   },
+   {
+    "name": "block4_0",
+    "kind": "free",
+    "width": 512,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   },
+   {
+    "name": "block4_1",
+    "kind": "free",
+    "width": 512,
+    "snip_frac_zero": 1.0,
+    "snip_cv": 0.0,
+    "gate_grad_frac_zero": 1.0
+   }
+  ],
+  "free_snip_frac_zero": 1.0,
+  "free_gate_frac_zero": 1.0,
+  "coupled_gate_frac_zero": 0.0
+ },
+ "gamma1_score_ctx": {
+  "groups": [
+   {
+    "name": "stage1",
+    "kind": "coupled",
+    "width": 64,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.30821960656901964,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "stage2",
+    "kind": "coupled",
+    "width": 128,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.19261052717715252,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "stage3",
+    "kind": "coupled",
+    "width": 256,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.18901386224288952,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "stage4",
+    "kind": "coupled",
+    "width": 512,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.3670722277187855,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block1_0",
+    "kind": "free",
+    "width": 64,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.407317042362429,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block1_1",
+    "kind": "free",
+    "width": 64,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.2559397880923644,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block2_0",
+    "kind": "free",
+    "width": 128,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.23244211003693593,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block2_1",
+    "kind": "free",
+    "width": 128,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.16268498156839256,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block3_0",
+    "kind": "free",
+    "width": 256,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.2064241858677011,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block3_1",
+    "kind": "free",
+    "width": 256,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.1993856449272138,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block4_0",
+    "kind": "free",
+    "width": 512,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.27743341424079837,
+    "gate_grad_frac_zero": 0.0
+   },
+   {
+    "name": "block4_1",
+    "kind": "free",
+    "width": 512,
+    "snip_frac_zero": 0.0,
+    "snip_cv": 0.3504032063299478,
+    "gate_grad_frac_zero": 0.0
+   }
+  ],
+  "free_snip_frac_zero": 0.0,
+  "free_gate_frac_zero": 0.0,
+  "coupled_gate_frac_zero": 0.0
+ }
+}

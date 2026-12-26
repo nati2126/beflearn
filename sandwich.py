@@ -97,6 +97,11 @@ class SandwichClient(lf.FixedRecalClient):
     KD_T = 2.0
     SUB_FRACTION = 0.34
 
+    def _sub_widths(self, tier: str) -> Dict[str, List[int]]:
+        """Conv and hidden-fc widths of a nested lower tier. Fixed widths here;
+        the solved-width client in nonuniform_budget overrides this."""
+        return tier_widths(tier)
+
     def fit(self, parameters, config):
         sub = self._build_sub_model()
         sd = OrderedDict({k: torch.tensor(v).to(self.device)
@@ -114,7 +119,7 @@ class SandwichClient(lf.FixedRecalClient):
 
         subs = []
         for t in nested_below(self.tier):
-            tw = tier_widths(t)
+            tw = self._sub_widths(t)
             subs.append((t,
                          [min(a, b) for a, b in zip(tw["conv"], my_conv)],
                          [min(tw["fc"][0], my_fc[0]),
@@ -151,7 +156,11 @@ class SandwichClient(lf.FixedRecalClient):
                 {"comm_mb": comm,
                  "sim_time": comm * 8 / het.TIER_SPEEDS_MBPS[self.tier],
                  "tier": self.tier, "cid": self.cid,
-                 "grad_norm": float(np.mean(gnorms)) if gnorms else 0.0})
+                 "grad_norm": float(np.mean(gnorms)) if gnorms else 0.0,
+                 # the key CAAStrategy logs as grad_low/mid/high. Before
+                 # 2026-11-24 it was missing, so sandwich CSVs logged 0 there.
+                 # Pre-clip norm of the FULL loss (CE + distillation terms).
+                 "mean_grad_norm": float(np.mean(gnorms)) if gnorms else 0.0})
 
 
 def run_sandwich(seed: int, num_rounds: Optional[int] = None,

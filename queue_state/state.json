@@ -1,0 +1,267 @@
+{
+ "RN-hwfloorA@42": {
+  "state": "done",
+  "pid": 44953,
+  "worker": 44952,
+  "gpu": "-",
+  "started": "2026-11-24 10:25:51",
+  "log": "/home/nati/beflearn/queue_logs/RN-hwfloorA@42.log",
+  "seconds": 5089,
+  "finished": "2026-11-24 11:50:40"
+ },
+ "RN-hwfloorB@42": {
+  "state": "done",
+  "pid": 50702,
+  "worker": 50701,
+  "gpu": "-",
+  "started": "2026-11-24 12:05:47",
+  "log": "/home/nati/beflearn/queue_logs/RN-hwfloorB@42.log",
+  "seconds": 5003,
+  "finished": "2026-11-24 13:29:10"
+ },
+ "diag:vgg_resolve_seed42": {
+  "state": "done",
+  "pid": 54863,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 13:29:50",
+  "log": "/home/nati/beflearn/queue_logs/diag_vgg_resolve_seed42.log",
+  "seconds": 72,
+  "finished": "2026-11-24 13:31:02"
+ },
+ "diag:vgg_solve_seed_spread": {
+  "state": "done",
+  "pid": 54993,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 13:31:02",
+  "log": "/home/nati/beflearn/queue_logs/diag_vgg_solve_seed_spread.log",
+  "seconds": 140,
+  "finished": "2026-11-24 13:33:22"
+ },
+ "diag:vgg_dataweighted": {
+  "state": "done",
+  "pid": 55063,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 13:33:22",
+  "log": "/home/nati/beflearn/queue_logs/diag_vgg_dataweighted.log",
+  "seconds": 76,
+  "finished": "2026-11-24 13:34:38"
+ },
+ "diag:vgg_dataweighted_swap": {
+  "state": "done",
+  "pid": 55109,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 13:34:38",
+  "log": "/home/nati/beflearn/queue_logs/diag_vgg_dataweighted_swap.log",
+  "seconds": 72,
+  "finished": "2026-11-24 13:35:50"
+ },
+ "diag:rn_init_trap": {
+  "state": "done",
+  "pid": 55151,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 13:35:50",
+  "log": "/home/nati/beflearn/queue_logs/diag_rn_init_trap.log",
+  "seconds": 12,
+  "finished": "2026-11-24 13:36:02"
+ },
+ "VG-Sandwich-admm@42": {
+  "state": "done",
+  "pid": 55195,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 13:36:10",
+  "log": "/home/nati/beflearn/queue_logs/VG-Sandwich-admm@42.log",
+  "seconds": 4282,
+  "finished": "2026-11-24 14:47:32"
+ },
+ "VG-Sandwich-admm@123": {
+  "state": "done",
+  "pid": 57803,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 14:47:32",
+  "log": "/home/nati/beflearn/queue_logs/VG-Sandwich-admm@123.log",
+  "seconds": 4314,
+  "finished": "2026-11-24 15:59:26"
+ },
+ "VG-Sandwich-admm@2024": {
+  "state": "done",
+  "pid": 60636,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 15:59:26",
+  "log": "/home/nati/beflearn/queue_logs/VG-Sandwich-admm@2024.log",
+  "seconds": 4261,
+  "finished": "2026-11-24 17:10:27"
+ },
+ "BEFLearn-noCAA-swap9L@42": {
+  "state": "done",
+  "pid": 63437,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 17:10:27",
+  "log": "/home/nati/beflearn/queue_logs/BEFLearn-noCAA-swap9L@42.log",
+  "seconds": 6879,
+  "finished": "2026-11-24 19:05:06"
+ },
+ "VG-BEFLearn-admm-swap9L@42": {
+  "state": "interrupted",
+  "pid": 67576,
+  "worker": 54855,
+  "gpu": "-",
+  "started": "2026-11-24 19:05:06",
+  "log": "/home/nati/beflearn/queue_logs/VG-BEFLearn-admm-swap9L@42.log"
+ },
+ "diag:rn_solve_trap": {
+  "state": "done",
+  "pid": 1107,
+  "worker": 1099,
+  "gpu": "-",
+  "started": "2026-11-25 07:10:33",
+  "log": "/home/nati/beflearn/queue_logs/diag_rn_solve_trap.log",
+  "seconds": 163,
+  "finished": "2026-11-25 07:13:16"
+ },
+ "RN-BEFLearn@314": {
+  "state": "done",
+  "pid": 1210,
+  "worker": 1099,
+  "gpu": "-",
+  "started": "2026-11-25 07:13:16",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn@314.log",
+  "seconds": 5120,
+  "finished": "2026-11-25 08:38:36"
+ },
+ "RN-BEFLearn-admm@314": {
+  "state": "done",
+  "pid": 6046,
+  "worker": 1099,
+  "gpu": "-",
+  "started": "2026-11-25 08:38:36",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-admm@314.log",
+  "seconds": 5183,
+  "finished": "2026-11-25 10:04:58"
+ },
+ "RN-FedAvg@314": {
+  "state": "done",
+  "pid": 9433,
+  "worker": 1099,
+  "gpu": "-",
+  "started": "2026-11-25 10:04:58",
+  "log": "/home/nati/beflearn/queue_logs/RN-FedAvg@314.log",
+  "seconds": 5316,
+  "finished": "2026-11-25 11:33:34"
+ },
+ "RN-BEFLearn@2718": {
+  "state": "done",
+  "pid": 12553,
+  "worker": 1099,
+  "gpu": "-",
+  "started": "2026-11-25 11:33:34",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn@2718.log",
+  "seconds": 5117,
+  "finished": "2026-11-25 12:58:51"
+ },
+ "RN-BEFLearn-admm@2718": {
+  "state": "done",
+  "pid": 15505,
+  "worker": 1099,
+  "gpu": "-",
+  "started": "2026-11-25 12:58:51",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-admm@2718.log",
+  "seconds": 5138,
+  "finished": "2026-11-25 14:24:29"
+ },
+ "RN-BEFLearn-niid@42": {
+  "state": "done",
+  "pid": 25874,
+  "worker": 25866,
+  "gpu": "-",
+  "started": "2026-11-25 15:10:42",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-niid@42.log",
+  "seconds": 3462,
+  "finished": "2026-11-25 16:08:24"
+ },
+ "RN-BEFLearn-admm-niid@42": {
+  "state": "done",
+  "pid": 28167,
+  "worker": 25866,
+  "gpu": "-",
+  "started": "2026-11-25 16:08:24",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-admm-niid@42.log",
+  "seconds": 3547,
+  "finished": "2026-11-25 17:07:32"
+ },
+ "RN-BEFLearn-random-niid@42": {
+  "state": "interrupted",
+  "pid": 30538,
+  "worker": 25866,
+  "gpu": "-",
+  "started": "2026-11-25 17:07:32",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-random-niid@42.log"
+ },
+ "RN-BEFLearn-niid@123": {
+  "state": "done",
+  "pid": 7380,
+  "worker": 7372,
+  "gpu": "-",
+  "started": "2026-12-17 11:19:39",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-niid@123.log",
+  "seconds": 3627,
+  "finished": "2026-12-17 12:20:07"
+ },
+ "RN-BEFLearn-admm-niid@123": {
+  "state": "done",
+  "pid": 10070,
+  "worker": 7372,
+  "gpu": "-",
+  "started": "2026-12-17 12:20:07",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-admm-niid@123.log",
+  "seconds": 3658,
+  "finished": "2026-12-17 13:21:05"
+ },
+ "RN-BEFLearn-niid@2024": {
+  "state": "done",
+  "pid": 12555,
+  "worker": 7372,
+  "gpu": "-",
+  "started": "2026-12-17 13:21:05",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-niid@2024.log",
+  "seconds": 3513,
+  "finished": "2026-12-17 14:19:39"
+ },
+ "RN-BEFLearn-admm-niid@2024": {
+  "state": "done",
+  "pid": 15043,
+  "worker": 7372,
+  "gpu": "-",
+  "started": "2026-12-17 14:19:39",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-admm-niid@2024.log",
+  "seconds": 3585,
+  "finished": "2026-12-17 15:19:24"
+ },
+ "RN-BEFLearn-rep1-niid@42": {
+  "state": "done",
+  "pid": 17578,
+  "worker": 7372,
+  "gpu": "-",
+  "started": "2026-12-17 15:19:24",
+  "log": "/home/nati/beflearn/queue_logs/RN-BEFLearn-rep1-niid@42.log",
+  "seconds": 3790,
+  "finished": "2026-12-17 16:22:34"
+ },
+ "RN-Tri-tcskew@42": {
+  "state": "interrupted",
+  "pid": 30680,
+  "worker": 7372,
+  "gpu": "-",
+  "started": "2026-12-17 16:22:34",
+  "log": "/home/nati/beflearn/queue_logs/RN-Tri-tcskew@42.log",
+  "finished": "2026-12-17 17:33:32"
+ }
+}

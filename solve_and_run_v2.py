@@ -33,7 +33,13 @@ def structure_file(solver: str, arch: str) -> str:
 
 
 def solve(solver: str, arch: str, seed: int, partition_seed: int = 42,
-          iters: int = 60, verbose: bool = True) -> dict:
+          iters: int = 60, verbose: bool = True, tier_weights=None,
+          out_path=None, neutralise_residual_gamma: bool = True,
+          kappa_low: float = 0.25) -> dict:
+    """out_path: where the structure JSON goes (default: the live
+    structure_<solver>_<arch>.json). Diagnostics pass their own path so the
+    pinned structure is never touched. tier_weights and
+    neutralise_residual_gamma go to admm_structure (admm solver only)."""
     mod, make = backend(arch)
     het.SEED = seed
     het.set_seed(seed)
@@ -41,7 +47,7 @@ def solve(solver: str, arch: str, seed: int, partition_seed: int = 42,
     model = make().to(lf.DEVICE)
     groups = mod.dependency_groups(model)
     caps = [g.width for g in groups]
-    B = {"low": mod.param_count(mod.uniform_vector(0.25)),
+    B = {"low": mod.param_count(mod.uniform_vector(kappa_low)),
          "mid": mod.param_count(mod.uniform_vector(0.50))}
 
     print("#" * 78)
@@ -55,7 +61,8 @@ def solve(solver: str, arch: str, seed: int, partition_seed: int = 42,
         _hooks = {"rb": mod, "param_count": mod.param_count,
                   "uniform_vector": mod.uniform_vector,
                   "score_ctx": mod.score_ctx,
-                  "gated_forward": mod.gated_forward}
+                  # ResNet has no gated_forward of its own: admm_solver's is it
+                  "gated_forward": getattr(mod, "gated_forward", ad.gated_forward)}
         saved = {n: getattr(ad, n) for n in _hooks if hasattr(ad, n)}
         for n, v in _hooks.items():
             setattr(ad, n, v)
@@ -137,7 +144,9 @@ def solve(solver: str, arch: str, seed: int, partition_seed: int = 42,
         r = ad.admm_structure(model, proxy, lf.DEVICE, budgets=B,
                               rho=1e-3, rho_mult=1.15, rho_max=1.0,
                               lr_gate=1e-2, lr_w=0.0,
-                              iters=iters, inner_batches=24, verbose=verbose)
+                              iters=iters, inner_batches=24, verbose=verbose,
+                              tier_weights=tier_weights,
+                              neutralise_residual_gamma=neutralise_residual_gamma)
         k = {t: list(r["z"][t]["quota"]) for t in ("low", "mid")}
         h = r["history"]
         extra = {"residual_first": h[0]["residual"],
@@ -208,10 +217,17 @@ def solve(solver: str, arch: str, seed: int, partition_seed: int = 42,
            "cost_mid": mod.param_count(k["mid"]),
            "budget_low": B["low"], "budget_mid": B["mid"],
            "n_groups": len(groups), "seconds": time.time() - t0, **extra}
-    json.dump(out, open(structure_file(solver, arch), "w"), indent=1)
+    if tier_weights is not None:
+        out["tier_weights"] = tier_weights
+    if not neutralise_residual_gamma:
+        out["neutralise_residual_gamma"] = False
+    if kappa_low != 0.25:
+        out["kappa_low"] = kappa_low
+    dest = out_path or structure_file(solver, arch)
+    json.dump(out, open(dest, "w"), indent=1)
 
     names = [g.name for g in groups]
-    uL, uM = mod.uniform_vector(0.25), mod.uniform_vector(0.50)
+    uL, uM = mod.uniform_vector(kappa_low), mod.uniform_vector(0.50)
     print(f"\n  {'group':<12}{'fixed L':>9}{'solved L':>10}"
           f"{'fixed M':>9}{'solved M':>10}")
     for i, nm in enumerate(names):
@@ -222,7 +238,7 @@ def solve(solver: str, arch: str, seed: int, partition_seed: int = 42,
         print(f"  {t}: {c:,} / {b:,} ({100*c/b:.2f}% of budget, "
               f"{c*4/1024**2:.2f} MB)")
     print(f"  nesting L <= M <= H: PASS (asserted)")
-    print(f"  saved -> {structure_file(solver, arch)}  ({out['seconds']:.0f}s)")
+    print(f"  saved -> {dest}  ({out['seconds']:.0f}s)")
     return out
 
 
@@ -279,7 +295,8 @@ def run_vgg_solved(cond: str, seed: int, W: dict, rounds, partition_seed: int,
         print(f"[widths] low={W['low']}")
         print(f"[widths] mid={W['mid']}")
         return nub.run_experiment_nu("BEFLearn-NU", seed, num_rounds=rounds,
-                                     partition_seed=partition_seed)
+                                     partition_seed=partition_seed,
+                                     sandwich=(cond == "Sandwich"), tag=tag)
     finally:
         nub.nested_nonuniform_quotas = orig
 
